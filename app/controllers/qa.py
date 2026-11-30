@@ -26,7 +26,10 @@ def add_qa_group(request):
         ids, group_id = qa_service.add_qa_group(source_id + "_" + str(uuid.uuid4()), source_id, source_name, questions,
                                                 answer, extra)
     except Exception as e:
-        error_logger.error(f'add_qa_group body : {json.dumps(data, ensure_ascii=False, indent=4)} error : {e}')
+        error_logger.error(
+            f'add_qa_group body : {json.dumps(data, ensure_ascii=False, indent=4)} error : {e}',
+            exc_info=True,
+        )
         error = OpenApiError(message="add qa group failed",
                              body={"code": ApiReturn.CODE_INNER_CODE, "type": "add_qa_group_failed"})
         return HttpResponse(error.json_response(), status=500)
@@ -45,7 +48,7 @@ def delete_by_group_id(request):
     try:
         qa_service.delete_qa_by_group_id(group_id)
     except Exception as e:
-        error_logger.error(f'delete delete_by_group_id : {group_id} error : {e}')
+        error_logger.error(f'delete delete_by_group_id : {group_id} error : {e}', exc_info=True)
         error = OpenApiError(message="delete qa by group id failed",
                              body={"code": ApiReturn.CODE_INNER_CODE, "type": "delete_qa_by_group_failed"})
         return HttpResponse(error.json_response(), status=500)
@@ -68,7 +71,10 @@ def coverage_group(request):
     try:
         ids, group_id = qa_service.coverage_group(group_id, source_id, source_name, questions, answer, extra)
     except Exception as e:
-        error_logger.error(f'coverage_group body : {json.dumps(data, ensure_ascii=False, indent=4)} error : {e}')
+        error_logger.error(
+            f'coverage_group body : {json.dumps(data, ensure_ascii=False, indent=4)} error : {e}',
+            exc_info=True,
+        )
         error = OpenApiError(message="coverage group failed",
                              body={"code": ApiReturn.CODE_INNER_CODE, "type": "coverage_group_failed"})
         return HttpResponse(error.json_response(), status=500)

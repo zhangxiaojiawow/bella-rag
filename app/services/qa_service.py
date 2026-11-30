@@ -43,13 +43,13 @@ def add_qa_group(group_id: str, source_id: str, source_name: str, questions: Lis
         logger.info("update_question_answer success group_id = %s [step=更新es索引]", group_id)
         return [qa_node.node_id for qa_node in qa_nodes], group_id
     except Exception as e:
-        logger.error("add_qa_group failed: %s", str(e))
+        logger.error("add_qa_group failed: %s", str(e), exc_info=True)
         # 手动回滚向量库数据
         try:
             for doc_id in doc_ids:
                 questions_vector_store.delete(ref_doc_id=doc_id)
         except Exception as ve:
-            logger.error("add_qa_group rollback vector store failed: %s", str(ve))
+            logger.error("add_qa_group rollback vector store failed: %s", str(ve), exc_info=True)
 
         # 手动回滚Elasticsearch操作
         try:
@@ -57,7 +57,7 @@ def add_qa_group(group_id: str, source_id: str, source_name: str, questions: Lis
                 es_store.delete(ref_doc_id=doc_id)
             logger.info("add_qa_group rollback es_store for group_id = %s", group_id)
         except Exception as ee:
-            logger.error("add_qa_group rollback es store failed: %s", str(ee))
+            logger.error("add_qa_group rollback es store failed: %s", str(ee), exc_info=True)
 
         raise
 
@@ -78,19 +78,19 @@ def delete_qa_by_group_id(group_id: str):
         es_store.delete_nodes(node_ids=qa_ids)
         logger.info("delete_qa_by_group_id success chunk_id = %s [step=更新es索引]", group_id)
     except Exception as e:
-        logger.error("delete_qa_by_group_id failed: %s", str(e))
+        logger.error("delete_qa_by_group_id failed: %s", str(e), exc_info=True)
         # 手动回滚向量库数据
         try:
             questions_vector_store.add(delete_nodes)
         except Exception as ve:
-            logger.error("delete_qa_by_group_id rollback vector store failed: %s", str(ve))
+            logger.error("delete_qa_by_group_id rollback vector store failed: %s", str(ve), exc_info=True)
 
         # 手动回滚Elasticsearch操作
         try:
             es_store.add(delete_nodes)
             logger.info("delete_qa_by_group_id rollback es_store for group_id = %s", group_id)
         except Exception as ee:
-            logger.error("delete_qa_by_group_id rollback es store failed: %s", str(ee))
+            logger.error("delete_qa_by_group_id rollback es store failed: %s", str(ee), exc_info=True)
         raise
 
 
